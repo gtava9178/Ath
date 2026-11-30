@@ -1,0 +1,141 @@
+name: Build & Release Debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish to GitHub Releases'
+        required: true
+        type: boolean
+        default: true
+      release_tag:
+        description: 'Release Tag (leave blank for automatic v1.0.<build_number>)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Prepare Keystore & Environment
+        run: |
+          chmod +x gradlew
+          touch .env
+          if [ -f debug.keystore.base64 ]; then
+            echo "Decoding debug.keystore..."
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Build Debug APK with Gradle
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Package & Prepare Artifacts
+        id: prepare_artifacts
+        run: |
+          mkdir -p release-artifacts
+          APK_FILE=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "Error: No APK file generated!"
+            exit 1
+          fi
+          cp "$APK_FILE" release-artifacts/RootBox-debug.apk
+          
+          # Compute hashes and size
+          APK_SIZE=$(du -h release-artifacts/RootBox-debug.apk | cut -f1)
+          APK_SHA256=$(sha256sum release-artifacts/RootBox-debug.apk | cut -d ' ' -f1)
+          
+          echo "APK_SIZE=$APK_SIZE" >> $GITHUB_ENV
+          echo "APK_SHA256=$APK_SHA256" >> $GITHUB_ENV
+          
+          # Determine release tag
+          if [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+          fi
+          echo "RELEASE_TAG=$TAG" >> $GITHUB_ENV
+
+      - name: Upload APK as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RootBox-debug-apk
+          path: release-artifacts/RootBox-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create GitHub Release & Upload APK
+        if: |
+          startsWith(github.ref, 'refs/tags/') ||
+          github.event.inputs.create_release == true ||
+          (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "RootBox Debug Release ${{ env.RELEASE_TAG }}"
+          body: |
+            ### 🚀 RootBox Debug APK Build
+            
+            Virtual Android Sandbox & Isolated Fake Root environment.
+            
+            #### 📦 Build Artifact Details:
+            - **Package:** `com.aistudio.rootbox.kxvzq`
+            - **File:** `RootBox-debug.apk`
+            - **Size:** `${{ env.APK_SIZE }}`
+            - **SHA-256:** `${{ env.APK_SHA256 }}`
+            - **Build Number:** `${{ github.run_number }}`
+            - **Commit:** `${{ github.sha }}`
+            
+            #### 📥 Download:
+            Download the attached `RootBox-debug.apk` directly below and install on any Android 7.0+ (API 24+) device.
+          files: release-artifacts/RootBox-debug.apk
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Build Summary
+        run: |
+          echo "## 📱 RootBox Debug APK Build Completed Successfully!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Property | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "| :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Artifact Name** | \`RootBox-debug.apk\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Size** | ${{ env.APK_SIZE }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **SHA-256** | \`${{ env.APK_SHA256 }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Tag** | \`${{ env.RELEASE_TAG }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "⬇️ **Direct Download**: Download the APK from the **Artifacts** section at the top of this summary or under **Releases**." >> $GITHUB_STEP_SUMMARY

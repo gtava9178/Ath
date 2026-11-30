@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">RootBox</string>
+    <string name="app_tagline">Virtual Android Sandbox &amp; Isolated Fake Root</string>
+    <string name="status_sandbox_active">Sandbox Active</string>
+    <string name="status_sandbox_ready">Virtual Engine Ready</string>
+    <string name="status_root_virtualized">Virtual Root: Emulated UID 0</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_sandbox">البيئة المعزولة</string>
+    <string name="tab_phone_apps">تطبيقات الهاتف</string>
+    <string name="tab_root_manager">إدارة الروت</string>
+    <string name="tab_console">سجل العمليات</string>
+
+    <!-- Dashboard / Sandbox -->
+    <string name="dashboard_stats_cloned">التطبيقات المستنسخة</string>
+    <string name="dashboard_stats_storage">مساحة البيئة</string>
+    <string name="dashboard_stats_engine">وضع النواة</string>
+    <string name="dashboard_stats_root_mode">محاكاة الروت</string>
+    <string name="dashboard_empty_title">لا توجد تطبيقات في البيئة المعزولة</string>
+    <string name="dashboard_empty_desc">اضغط على زر استيراد تطبيق (+) لإضافة أي تطبيق من تطبيقات هاتفك وتشغيله في بيئة معزولة بصلاحيات روت وهمية.</string>
+    <string name="action_import_new">استيراد تطبيق جديد</string>
+    <string name="action_launch_app">تشغيل</string>
+    <string name="action_manage_root">إدارة الروت</string>
+    <string name="action_delete_app">حذف من البيئة</string>
+
+    <!-- Phone Apps Picker -->
+    <string name="picker_title">استيراد من تطبيقات الهاتف</string>
+    <string name="picker_search_hint">ابحث باسم التطبيق أو الحزمة…</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_user">تطبيقات المستخدم</string>
+    <string name="filter_system">تطبيقات النظام</string>
+    <string name="action_clone">استيراد للبيئة</string>
+    <string name="status_already_cloned">مستورد بالفعل</string>
+    <string name="status_cloning_in_progress">جارٍ استخراج الحزمة والأصول…</string>
+
+    <!-- Virtual Root Manager -->
+    <string name="root_mgr_title">نظام الروت الافتراضي (Isolated Superuser)</string>
+    <string name="root_mgr_desc">يتحكم هذا النظام في تزييف معرّف المستخدم (UID 0) واعتراض نداءات ثنائي su داخل البيئة المعزولة دون التأثير على النظام الحقيقي.</string>
+    <string name="root_status_granted">ممنوح دائم (Granted)</string>
+    <string name="root_status_prompt">طلب تأكيد (Prompt)</string>
+    <string name="root_status_denied">مرفوض (Denied)</string>
+    <string name="action_simulate_su">اختبار نداء su وهمي</string>
+
+    <!-- Root Request Dialog -->
+    <string name="dialog_su_title">طلب صلاحيات الجذر الخارق (Root Request)</string>
+    <string name="dialog_su_desc">يطلب التطبيق المستنسخ التالي صلاحيات الروت الافتراضية داخل بيئة RootBox:</string>
+    <string name="dialog_su_command">الأمر المطلوب:</string>
+    <string name="dialog_su_grant">منح الصلاحية (Grant)</string>
+    <string name="dialog_su_deny">رفض (Deny)</string>
+    <string name="dialog_su_remember">تذكر هذا الاختيار لهذا التطبيق</string>
+
+    <!-- Console / Logs -->
+    <string name="console_title">سجل العمليات والـ Hooks (Virtual Logs)</string>
+    <string name="action_clear_logs">مسح السجل</string>
+    <string name="console_empty">لا توجد سجلات بعد. سيتم تسجيل عمليات الـ Hooking والمسارات هنا.</string>
+
+    <!-- General Actions & Messages -->
+    <string name="msg_clone_success">تم استيراد التطبيق بنجاح داخل البيئة الافتراضية</string>
+    <string name="msg_delete_success">تمت إزالة التطبيق وبياناته من البيئة المعزولة</string>
+    <string name="msg_root_updated">تم تحديث سياسة الروت بنجاح</string>
+    <string name="dialog_confirm_delete">هل أنت متأكد من حذف هذا التطبيق وبياناته من البيئة المعزولة؟</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_confirm">تأكيد</string>
+</resources>
